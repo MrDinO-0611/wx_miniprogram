@@ -1,0 +1,251 @@
+<view class="container">
+  <!-- 登录界面 -->
+  <view wx:if="{{!isLoggedIn}}" class="login-container">
+    <view class="login-card">
+      <view class="login-icon">🔐</view>
+      <text class="login-title">管理员登录</text>
+      <text class="login-subtitle">请输入管理员密码</text>
+      
+      <input 
+        class="login-input" 
+        type="password"
+        placeholder="请输入密码"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+        password
+      />
+      
+      <button class="btn-primary" bindtap="login">登录</button>
+      
+      <view class="login-hint">
+        <text>默认密码: tiancai2024</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 管理界面 -->
+  <view wx:else class="admin-container">
+    <!-- 统计卡片 -->
+    <view class="stats-section">
+      <view class="stat-card">
+        <text class="stat-value">{{stats.pending}}</text>
+        <text class="stat-label">待处理</text>
+      </view>
+      <view class="stat-card processing">
+        <text class="stat-value">{{stats.processing}}</text>
+        <text class="stat-label">处理中</text>
+      </view>
+      <view class="stat-card completed">
+        <text class="stat-value">{{stats.completed}}</text>
+        <text class="stat-label">已完成</text>
+      </view>
+      <view class="stat-card revenue">
+        <text class="stat-value">¥{{stats.todayRevenue}}</text>
+        <text class="stat-label">今日收入</text>
+      </view>
+    </view>
+
+    <!-- 快捷操作 -->
+    <view class="quick-actions">
+      <view class="action-item" bindtap="syncData">
+        <text class="action-icon">🔄</text>
+        <text class="action-text">同步数据</text>
+      </view>
+      <view class="action-item" bindtap="sendNotification">
+        <text class="action-icon">📢</text>
+        <text class="action-text">群发通知</text>
+      </view>
+      <view class="action-item" bindtap="viewReviews">
+        <text class="action-icon">⭐</text>
+        <text class="action-text">查看评价</text>
+      </view>
+      <view class="action-item" bindtap="exportData">
+        <text class="action-icon">📊</text>
+        <text class="action-text">导出数据</text>
+      </view>
+    </view>
+
+    <!-- 筛选标签 -->
+    <view class="filter-section">
+      <scroll-view scroll-x class="filter-scroll">
+        <view class="filter-list">
+          <view 
+            class="filter-item {{currentFilter === 'all' ? 'active' : ''}}"
+            data-filter="all"
+            bindtap="onFilterChange"
+          >
+            全部
+          </view>
+          <view 
+            class="filter-item {{currentFilter === 'pending' ? 'active' : ''}}"
+            data-filter="pending"
+            bindtap="onFilterChange"
+          >
+            待处理
+          </view>
+          <view 
+            class="filter-item {{currentFilter === 'processing' ? 'active' : ''}}"
+            data-filter="processing"
+            bindtap="onFilterChange"
+          >
+            处理中
+          </view>
+          <view 
+            class="filter-item {{currentFilter === 'completed' ? 'active' : ''}}"
+            data-filter="completed"
+            bindtap="onFilterChange"
+          >
+            已完成
+          </view>
+          <view 
+            class="filter-item {{currentFilter === 'unpaid' ? 'active' : ''}}"
+            data-filter="unpaid"
+            bindtap="onFilterChange"
+          >
+            未支付
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 订单列表 -->
+    <view class="orders-section">
+      <view wx:if="{{filteredOrders.length === 0}}" class="empty-state">
+        <text class="empty-icon">📭</text>
+        <text class="empty-text">暂无{{filterText}}订单</text>
+      </view>
+      
+      <view wx:else>
+        <view 
+          wx:for="{{filteredOrders}}" 
+          wx:key="id" 
+          class="order-card fade-in"
+          style="animation-delay: {{index * 0.05}}s"
+        >
+          <view class="order-header">
+            <view class="order-info">
+              <text class="order-id">#{{item.id}}</text>
+              <text class="order-time">{{item.createTime}}</text>
+            </view>
+            <view class="order-badges">
+              <view class="status-tag status-{{item.status}}">
+                {{statusText[item.status]}}
+              </view>
+              <view wx:if="{{item.paymentStatus === 'paid'}}" class="payment-badge paid">
+                已支付
+              </view>
+              <view wx:if="{{item.paymentStatus !== 'paid'}}" class="payment-badge unpaid">
+                未支付
+              </view>
+            </view>
+          </view>
+          
+          <view class="order-body">
+            <view class="info-section">
+              <text class="section-title">用户信息</text>
+              <view class="info-grid">
+                <view class="info-cell">
+                  <text class="cell-label">姓名</text>
+                  <text class="cell-value">{{item.name}}</text>
+                </view>
+                <view class="info-cell">
+                  <text class="cell-label">班级</text>
+                  <text class="cell-value">{{item.className}}</text>
+                </view>
+                <view class="info-cell">
+                  <text class="cell-label">学号</text>
+                  <text class="cell-value">{{item.studentId}}</text>
+                </view>
+                <view class="info-cell">
+                  <text class="cell-label">电话</text>
+                  <text class="cell-value phone" bindtap="callPhone" data-phone="{{item.phone}}">
+                    {{item.phone}} 📞
+                  </text>
+                </view>
+              </view>
+            </view>
+            
+            <view class="info-section">
+              <text class="section-title">打印信息</text>
+              <view class="info-grid">
+                <view class="info-cell">
+                  <text class="cell-label">类型</text>
+                  <text class="cell-value">{{item.fileType === 'photo' ? '照片' : '文档'}}</text>
+                </view>
+                <view class="info-cell">
+                  <text class="cell-label">纸张</text>
+                  <text class="cell-value">{{item.paperType}}</text>
+                </view>
+                <view class="info-cell">
+                  <text class="cell-label">方式</text>
+                  <text class="cell-value">{{item.printSide === 'double' ? '双面' : '单面'}}</text>
+                </view>
+                <view class="info-cell">
+                  <text class="cell-label">数量</text>
+                  <text class="cell-value">{{item.pages}}页×{{item.copies}}份</text>
+                </view>
+              </view>
+            </view>
+            
+            <view class="info-section">
+              <text class="section-title">配送信息</text>
+              <view class="delivery-info">
+                <text class="delivery-type">{{item.deliveryType === 'delivery' ? '🚚 送货上门' : '🏪 到店自取'}}</text>
+                <text wx:if="{{item.deliveryType === 'delivery'}}" class="delivery-address">{{item.address}}</text>
+              </view>
+            </view>
+            
+            <view wx:if="{{item.remark}}" class="info-section">
+              <text class="section-title">备注</text>
+              <text class="remark-text">{{item.remark}}</text>
+            </view>
+            
+            <view class="price-section">
+              <text class="price-label">订单金额</text>
+              <text class="price-value">¥{{item.totalPrice}}</text>
+            </view>
+          </view>
+          
+          <view class="order-footer">
+            <block wx:if="{{item.status === 'pending'}}">
+              <button class="action-btn btn-accept" bindtap="updateStatus" data-id="{{item.id}}" data-status="processing">
+                接单处理
+              </button>
+              <button class="action-btn btn-cancel" bindtap="updateStatus" data-id="{{item.id}}" data-status="cancelled">
+                取消订单
+              </button>
+            </block>
+            
+            <block wx:if="{{item.status === 'processing'}}">
+              <button class="action-btn btn-complete" bindtap="updateStatus" data-id="{{item.id}}" data-status="completed">
+                完成订单
+              </button>
+              <button class="action-btn btn-notify" bindtap="notifyUser" data-id="{{item.id}}">
+                通知用户
+              </button>
+            </block>
+            
+            <block wx:if="{{item.status === 'completed' || item.status === 'cancelled'}}">
+              <button class="action-btn btn-delete" bindtap="deleteOrder" data-id="{{item.id}}">
+                删除订单
+              </button>
+            </block>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="bottom-bar">
+      <button class="btn-secondary" bindtap="syncData">
+        <text>🔄 同步</text>
+      </button>
+      <button class="btn-secondary" bindtap="clearAllData">
+        <text>🗑️ 清空</text>
+      </button>
+      <button class="btn-secondary" bindtap="logout">
+        <text>🚪 退出</text>
+      </button>
+    </view>
+  </view>
+</view>

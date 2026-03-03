@@ -1,0 +1,107 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">订单评价</text>
+    <text class="page-subtitle">您的评价对我们很重要</text>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="card" wx:if="{{order}}">
+    <view class="card-title">订单信息</view>
+    <view class="order-brief">
+      <text class="order-id">订单 #{{order.id}}</text>
+      <text class="order-detail">{{order.fileType === 'photo' ? '照片' : '文档'}} | {{order.paperType}} | {{order.pages}}页</text>
+    </view>
+  </view>
+
+  <!-- 评分区域 -->
+  <view class="card">
+    <view class="card-title">整体评分</view>
+    <view class="rating-section">
+      <view class="stars">
+        <view 
+          wx:for="[1,2,3,4,5]" 
+          wx:key="*this"
+          class="star {{rating >= item ? 'active' : ''}}"
+          data-value="{{item}}"
+          bindtap="setRating"
+        >
+          <text>{{rating >= item ? '★' : '☆'}}</text>
+        </view>
+      </view>
+      <text class="rating-text">{{ratingText}}</text>
+    </view>
+  </view>
+
+  <!-- 评价标签 -->
+  <view class="card">
+    <view class="card-title">服务评价</view>
+    <view class="tag-section">
+      <view 
+        wx:for="{{serviceTags}}"
+        wx:key="*this"
+        class="tag {{selectedTags.includes(item) ? 'active' : ''}}"
+        data-tag="{{item}}"
+        bindtap="toggleTag"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 评价内容 -->
+  <view class="card">
+    <view class="card-title">评价内容</view>
+    <textarea 
+      class="review-textarea"
+      placeholder="请分享您的使用体验，帮助其他用户了解我们的服务..."
+      value="{{content}}"
+      bindinput="onContentInput"
+      maxlength="500"
+    />
+    <text class="textarea-counter">{{content.length}}/500</text>
+  </view>
+
+  <!-- 匿名评价 -->
+  <view class="card anonymous-card">
+    <view class="anonymous-option">
+      <switch checked="{{isAnonymous}}" bindchange="toggleAnonymous" color="#6366f1"/>
+      <text class="anonymous-label">匿名评价</text>
+    </view>
+    <text class="anonymous-hint">开启后，您的评价将以匿名形式展示</text>
+  </view>
+
+  <!-- 提交按钮 -->
+  <button 
+    class="btn-primary {{!canSubmit ? 'disabled' : ''}}" 
+    bindtap="submitReview"
+    disabled="{{!canSubmit || isSubmitting}}"
+  >
+    <text wx:if="{{!isSubmitting}}">提交评价</text>
+    <text wx:else>提交中...</text>
+  </button>
+
+  <!-- 评价列表（已有评价时显示） -->
+  <view wx:if="{{reviews.length > 0}}" class="reviews-section">
+    <view class="section-title">其他用户评价</view>
+    <view 
+      wx:for="{{reviews}}"
+      wx:key="orderId"
+      class="review-item"
+    >
+      <view class="review-header">
+        <view class="reviewer-info">
+          <text class="reviewer-name">{{item.isAnonymous ? '匿名用户' : item.userName}}</text>
+          <text class="review-date">{{item.createTime}}</text>
+        </view>
+        <view class="review-rating">
+          <text wx:for="{{item.rating}}" wx:for-item="star" wx:key="*this">⭐</text>
+        </view>
+      </view>
+      <view class="review-tags" wx:if="{{item.tags.length > 0}}">
+        <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="review-tag">{{tag}}</text>
+      </view>
+      <text class="review-content">{{item.content}}</text>
+    </view>
+  </view>
+</view>

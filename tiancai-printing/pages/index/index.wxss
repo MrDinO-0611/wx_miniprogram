@@ -1,0 +1,351 @@
+/* 欢迎区域 */
+.welcome-section {
+  padding: 40rpx 0;
+  text-align: center;
+}
+
+.welcome-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12rpx;
+}
+
+.welcome-subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: var(--gray-500);
+}
+
+/* 历史用户卡片 */
+.user-history-card {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2rpx solid #fcd34d;
+}
+
+.user-history-card .card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-subtitle {
+  font-size: 24rpx;
+  color: var(--gray-500);
+  font-weight: normal;
+}
+
+.user-list-scroll {
+  white-space: nowrap;
+}
+
+.user-list {
+  display: inline-flex;
+  gap: 16rpx;
+  padding: 4rpx;
+}
+
+.user-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background: #ffffff;
+  border: 2rpx solid transparent;
+  border-radius: 16rpx;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.user-chip.active {
+  border-color: var(--primary);
+  box-shadow: 0 4rpx 12rpx rgba(99, 102, 241, 0.2);
+}
+
+.user-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.user-class {
+  font-size: 22rpx;
+  color: var(--gray-500);
+  margin-top: 4rpx;
+}
+
+.user-delete {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  width: 32rpx;
+  height: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gray-300);
+  border-radius: 50%;
+  font-size: 20rpx;
+  color: #ffffff;
+}
+
+/* 手机号输入 */
+.phone-input-wrapper {
+  display: flex;
+  gap: 16rpx;
+}
+
+.phone-input {
+  flex: 1;
+}
+
+.btn-get-phone {
+  width: 120rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #ffffff;
+  padding: 0;
+  margin: 0;
+}
+
+.btn-get-phone::after {
+  border: none;
+}
+
+/* 复选框 */
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.checkbox-label {
+  font-size: 26rpx;
+  color: var(--gray-600);
+}
+
+/* 选择器样式 */
+.selector-item {
+  position: relative;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.selector-icon {
+  font-size: 40rpx;
+}
+
+.selector-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  padding: 4rpx 12rpx;
+  background: var(--success);
+  border-radius: 12rpx;
+  font-size: 18rpx;
+  color: #ffffff;
+}
+
+.selector-badge.premium {
+  background: var(--warning);
+}
+
+.discount-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  padding: 4rpx 12rpx;
+  background: var(--danger);
+  border-radius: 12rpx;
+  font-size: 18rpx;
+  color: #ffffff;
+}
+
+/* 选择器输入 */
+.picker-input {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.picker-input .placeholder {
+  color: var(--gray-400);
+}
+
+.picker-arrow {
+  font-size: 24rpx;
+  color: var(--gray-400);
+}
+
+/* 文本域 */
+.form-textarea {
+  width: 100%;
+  height: 160rpx;
+  padding: 20rpx 24rpx;
+  background: var(--gray-50);
+  border: 2rpx solid var(--gray-200);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: var(--gray-800);
+  box-sizing: border-box;
+}
+
+.textarea-counter {
+  display: block;
+  text-align: right;
+  font-size: 24rpx;
+  color: var(--gray-400);
+  margin-top: 8rpx;
+}
+
+/* 文件状态 */
+.file-status {
+  font-size: 24rpx;
+  color: var(--success);
+  font-weight: normal;
+}
+
+/* 上传区域 */
+.upload-section {
+  width: 100%;
+}
+
+.file-preview {
+  background: var(--gray-50);
+  border: 2rpx solid var(--gray-200);
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.file-icon {
+  font-size: 64rpx;
+}
+
+.file-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.file-name {
+  font-size: 28rpx;
+  color: var(--gray-800);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.file-size {
+  font-size: 24rpx;
+  color: var(--gray-500);
+}
+
+.file-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.file-replace, .file-delete {
+  flex: 1;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.file-replace {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.file-delete {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* 价格卡片 */
+.price-card {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border: 2rpx solid #bbf7d0;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price-label {
+  font-size: 30rpx;
+  color: var(--gray-700);
+  font-weight: 500;
+}
+
+.price-detail {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #bbf7d0;
+  font-size: 24rpx;
+  color: var(--gray-500);
+}
+
+.delivery-fee {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--warning);
+}
+
+/* 提示区域 */
+.tip-section {
+  margin-top: 24rpx;
+  padding: 0 16rpx;
+  text-align: center;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: var(--gray-500);
+  line-height: 1.6;
+}
+
+/* 按钮禁用状态 */
+.btn-primary.disabled {
+  opacity: 0.6;
+}
+
+/* 步进器禁用 */
+.stepper-btn.disabled {
+  opacity: 0.4;
+}
+
+/* 安全区域 */
+.safe-area-bottom {
+  height: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* 响应式调整 */
+@media (min-width: 768px) {
+  .container {
+    max-width: 600rpx;
+    margin: 0 auto;
+  }
+}

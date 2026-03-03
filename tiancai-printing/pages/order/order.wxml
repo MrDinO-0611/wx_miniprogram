@@ -1,0 +1,201 @@
+<view class="container">
+  <!-- 状态区域 -->
+  <view class="status-section">
+    <view class="status-icon status-{{order.status}}">
+      <text wx:if="{{order.status === 'pending'}}">⏳</text>
+      <text wx:if="{{order.status === 'processing'}}">🖨️</text>
+      <text wx:if="{{order.status === 'completed'}}">✅</text>
+      <text wx:if="{{order.status === 'cancelled'}}">❌</text>
+    </view>
+    <text class="status-title">{{statusText[order.status]}}</text>
+    <text wx:if="{{order.status === 'pending'}}" class="status-desc">订单已提交，等待处理</text>
+    <text wx:if="{{order.status === 'processing'}}" class="status-desc">正在打印中，请耐心等待</text>
+    <text wx:if="{{order.status === 'completed'}}" class="status-desc">订单已完成，感谢使用</text>
+    <text wx:if="{{order.status === 'cancelled'}}" class="status-desc">订单已取消</text>
+  </view>
+
+  <!-- 支付状态 -->
+  <view wx:if="{{order.paymentStatus}}" class="payment-status-bar">
+    <view class="payment-status {{order.paymentStatus}}">
+      <text wx:if="{{order.paymentStatus === 'paid'}}">✓ 已支付 ¥{{order.totalPrice}}</text>
+      <text wx:if="{{order.paymentStatus !== 'paid'}}">⏳ 待支付 ¥{{order.totalPrice}}</text>
+    </view>
+    <button 
+      wx:if="{{order.paymentStatus !== 'paid' && order.status !== 'cancelled'}}"
+      class="btn-pay-small"
+      bindtap="goToPay"
+    >
+      去支付
+    </button>
+  </view>
+
+  <!-- 进度条 -->
+  <view class="card progress-card">
+    <view class="progress-steps">
+      <view class="step {{order.status !== 'cancelled' ? 'active' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-text">提交订单</text>
+      </view>
+      <view class="step-line {{order.status === 'processing' || order.status === 'completed' ? 'active' : ''}}"></view>
+      <view class="step {{order.status === 'processing' || order.status === 'completed' ? 'active' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-text">处理中</text>
+      </view>
+      <view class="step-line {{order.status === 'completed' ? 'active' : ''}}"></view>
+      <view class="step {{order.status === 'completed' ? 'active' : ''}}">
+        <view class="step-dot"></view>
+        <text class="step-text">已完成</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息卡片 -->
+  <view class="card">
+    <view class="card-title">订单详情</view>
+    
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-label">订单编号</text>
+        <text class="info-value copyable" bindtap="copyOrderId">{{order.id}} 📋</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">下单时间</text>
+        <text class="info-value">{{order.createTime}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">期望完成</text>
+        <text class="info-value">{{order.deadline}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户信息卡片 -->
+  <view class="card">
+    <view class="card-title">用户信息</view>
+    
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-label">姓名</text>
+        <text class="info-value">{{order.name}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">班级</text>
+        <text class="info-value">{{order.className}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">学号</text>
+        <text class="info-value">{{order.studentId}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">联系电话</text>
+        <text class="info-value phone" bindtap="callPhone">{{order.phone}} 📞</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 打印设置卡片 -->
+  <view class="card">
+    <view class="card-title">打印设置</view>
+    
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-label">文件类型</text>
+        <text class="info-value">{{order.fileType === 'photo' ? '照片' : '文档'}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">纸张类型</text>
+        <text class="info-value">{{order.paperType === '70g' ? '70g 普通纸' : '80g 厚纸'}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">打印方式</text>
+        <text class="info-value">{{order.printSide === 'double' ? '双面打印' : '单面打印'}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">打印份数</text>
+        <text class="info-value">{{order.copies}} 份</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">文件页数</text>
+        <text class="info-value">{{order.pages}} 页</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">总张数</text>
+        <text class="info-value">{{order.pages * order.copies}} 张</text>
+      </view>
+
+      <view class="info-item">
+        <text class="info-label">取件方式</text>
+        <text class="info-value">{{order.deliveryType === 'delivery' ? '🚚 送货上门' : '🏪 到店自取'}}</text>
+      </view>
+
+      <view wx:if="{{order.deliveryType === 'delivery'}}" class="info-item">
+        <text class="info-label">配送地址</text>
+        <text class="info-value">{{order.address}}</text>
+      </view>
+      
+      <view wx:if="{{order.remark}}" class="info-item">
+        <text class="info-label">备注说明</text>
+        <text class="info-value remark">{{order.remark}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 价格卡片 -->
+  <view class="card price-card">
+    <view class="price-row">
+      <text class="price-label">订单金额</text>
+      <view class="price-display">
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{order.totalPrice}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评价卡片 -->
+  <view wx:if="{{order.hasReview}}" class="card review-card">
+    <view class="card-title">我的评价</view>
+    <view class="review-content">
+      <view class="review-rating">
+        <text wx:for="{{order.review.rating}}" wx:for-item="star" wx:key="*this" class="star">⭐</text>
+      </view>
+      <view wx:if="{{order.review.tags.length > 0}}" class="review-tags">
+        <text wx:for="{{order.review.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+      </view>
+      <text class="review-text">{{order.review.content}}</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-section">
+    <!-- 待支付显示支付按钮 -->
+    <block wx:if="{{order.paymentStatus !== 'paid' && order.status !== 'cancelled'}}">
+      <button class="btn-primary" bindtap="goToPay">立即支付</button>
+    </block>
+    
+    <!-- 已完成未评价显示评价按钮 -->
+    <block wx:if="{{order.status === 'completed' && !order.hasReview}}">
+      <button class="btn-primary" bindtap="goToReview">去评价</button>
+    </block>
+    
+    <!-- 再次下单 -->
+    <button class="btn-secondary" bindtap="reorder">再次下单</button>
+    
+    <!-- 返回首页 -->
+    <button class="btn-secondary" bindtap="backToHome">返回首页</button>
+  </view>
+
+  <!-- 客服按钮 -->
+  <button class="btn-contact" open-type="contact">
+    <text>💬 联系客服</text>
+  </button>
+</view>

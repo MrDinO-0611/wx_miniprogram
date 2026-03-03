@@ -1,0 +1,316 @@
+<view class="container">
+  <!-- 头部欢迎 -->
+  <view class="welcome-section">
+    <text class="welcome-title">天财宿舍打印社</text>
+    <text class="welcome-subtitle">便捷打印，送货上门</text>
+  </view>
+
+  <!-- 历史用户快捷选择 -->
+  <view wx:if="{{userList.length > 0}}" class="card user-history-card">
+    <view class="card-title">
+      <text>快捷填充</text>
+      <text class="card-subtitle">选择历史用户自动填充</text>
+    </view>
+    <scroll-view scroll-x class="user-list-scroll">
+      <view class="user-list">
+        <view 
+          wx:for="{{userList}}" 
+          wx:key="studentId"
+          class="user-chip {{selectedUserId === item.studentId ? 'active' : ''}}"
+          data-user="{{item}}"
+          bindtap="selectHistoryUser"
+        >
+          <text class="user-name">{{item.name}}</text>
+          <text class="user-class">{{item.className}}</text>
+          <view class="user-delete" catchtap="deleteUser" data-id="{{item.studentId}}">×</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 用户信息卡片 -->
+  <view class="card">
+    <view class="card-title">用户信息</view>
+    
+    <view class="form-item">
+      <text class="form-label">班级 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入班级，如：会计2301"
+        value="{{userInfo.className}}"
+        data-field="className"
+        bindinput="onInputChange"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="form-label">姓名 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入您的姓名"
+        value="{{userInfo.name}}"
+        data-field="name"
+        bindinput="onInputChange"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="form-label">学号 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入您的学号"
+        value="{{userInfo.studentId}}"
+        data-field="studentId"
+        bindinput="onInputChange"
+        type="number"
+      />
+    </view>
+    
+    <view class="form-item">
+      <text class="form-label">联系电话 <text class="required">*</text></text>
+      <view class="phone-input-wrapper">
+        <input 
+          class="form-input phone-input" 
+          placeholder="请输入手机号码"
+          value="{{userInfo.phone}}"
+          data-field="phone"
+          bindinput="onInputChange"
+          type="number"
+          maxlength="11"
+        />
+        <button class="btn-get-phone" open-type="getPhoneNumber" bindgetphonenumber="getPhoneNumber">
+          获取
+        </button>
+      </view>
+    </view>
+
+    <!-- 保存到历史用户 -->
+    <view class="form-item checkbox-item">
+      <checkbox checked="{{saveToHistory}}" bindtap="toggleSaveHistory"/>
+      <text class="checkbox-label">保存到历史用户，下次快速填充</text>
+    </view>
+  </view>
+
+  <!-- 打印设置卡片 -->
+  <view class="card">
+    <view class="card-title">打印设置</view>
+    
+    <!-- 文件类型 -->
+    <view class="form-item">
+      <text class="form-label">文件类型 <text class="required">*</text></text>
+      <view class="selector-group">
+        <view 
+          class="selector-item {{order.fileType === 'document' ? 'active' : ''}}"
+          data-type="fileType"
+          data-value="document"
+          bindtap="onSelectChange"
+        >
+          <text class="selector-icon">📄</text>
+          <text>文档</text>
+        </view>
+        <view 
+          class="selector-item {{order.fileType === 'photo' ? 'active' : ''}}"
+          data-type="fileType"
+          data-value="photo"
+          bindtap="onSelectChange"
+        >
+          <text class="selector-icon">🖼️</text>
+          <text>照片</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 纸张类型 -->
+    <view class="form-item">
+      <text class="form-label">纸张类型 <text class="required">*</text></text>
+      <view class="selector-group">
+        <view 
+          class="selector-item {{order.paperType === '70g' ? 'active' : ''}}"
+          data-type="paperType"
+          data-value="70g"
+          bindtap="onSelectChange"
+        >
+          <text class="selector-badge">经济</text>
+          <text>70g 普通纸</text>
+        </view>
+        <view 
+          class="selector-item {{order.paperType === '80g' ? 'active' : ''}}"
+          data-type="paperType"
+          data-value="80g"
+          bindtap="onSelectChange"
+        >
+          <text class="selector-badge premium">优质</text>
+          <text>80g 厚纸</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 打印方式 -->
+    <view class="form-item">
+      <text class="form-label">打印方式 <text class="required">*</text></text>
+      <view class="selector-group">
+        <view 
+          class="selector-item {{order.printSide === 'single' ? 'active' : ''}}"
+          data-type="printSide"
+          data-value="single"
+          bindtap="onSelectChange"
+        >
+          <text>单面打印</text>
+        </view>
+        <view 
+          class="selector-item {{order.printSide === 'double' ? 'active' : ''}}"
+          data-type="printSide"
+          data-value="double"
+          bindtap="onSelectChange"
+        >
+          <text class="discount-badge">省10%</text>
+          <text>双面打印</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 打印份数 -->
+    <view class="form-item">
+      <text class="form-label">打印份数 <text class="required">*</text></text>
+      <view class="stepper">
+        <view class="stepper-btn {{order.copies <= 1 ? 'disabled' : ''}}" bindtap="onCopiesChange" data-action="minus">−</view>
+        <text class="stepper-value">{{order.copies}}</text>
+        <view class="stepper-btn" bindtap="onCopiesChange" data-action="plus">+</view>
+      </view>
+    </view>
+    
+    <!-- 打印张数 -->
+    <view class="form-item">
+      <text class="form-label">文件页数 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="请输入需要打印的页数"
+        value="{{order.pages}}"
+        data-field="pages"
+        bindinput="onInputChange"
+        type="number"
+      />
+    </view>
+    
+    <!-- 期望完成时间 -->
+    <view class="form-item">
+      <text class="form-label">期望完成时间 <text class="required">*</text></text>
+      <picker mode="multiSelector" range="{{timeRange}}" value="{{timeIndex}}" bindchange="onTimeChange">
+        <view class="form-input picker-input">
+          <text wx:if="{{order.deadline}}">{{order.deadline}}</text>
+          <text wx:else class="placeholder">请选择期望完成时间</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+    
+    <!-- 配送方式 -->
+    <view class="form-item">
+      <text class="form-label">取件方式 <text class="required">*</text></text>
+      <view class="selector-group">
+        <view 
+          class="selector-item {{order.deliveryType === 'self' ? 'active' : ''}}"
+          data-type="deliveryType"
+          data-value="self"
+          bindtap="onSelectChange"
+        >
+          <text>到店自取</text>
+        </view>
+        <view 
+          class="selector-item {{order.deliveryType === 'delivery' ? 'active' : ''}}"
+          data-type="deliveryType"
+          data-value="delivery"
+          bindtap="onSelectChange"
+        >
+          <text>送货上门</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 宿舍地址（送货上门时显示） -->
+    <view wx:if="{{order.deliveryType === 'delivery'}}" class="form-item">
+      <text class="form-label">宿舍地址 <text class="required">*</text></text>
+      <input 
+        class="form-input" 
+        placeholder="如：西苑3号楼 201室"
+        value="{{order.address}}"
+        data-field="address"
+        bindinput="onInputChange"
+      />
+    </view>
+    
+    <!-- 备注 -->
+    <view class="form-item">
+      <text class="form-label">备注说明</text>
+      <textarea 
+        class="form-textarea" 
+        placeholder="如有特殊要求请在此说明（如：黑白/彩色、装订等）"
+        value="{{order.remark}}"
+        data-field="remark"
+        bindinput="onInputChange"
+        maxlength="200"
+      />
+      <text class="textarea-counter">{{order.remark ? order.remark.length : 0}}/200</text>
+    </view>
+  </view>
+
+  <!-- 文件上传卡片 -->
+  <view class="card">
+    <view class="card-title">
+      <text>上传文件</text>
+      <text wx:if="{{order.fileName}}" class="file-status">已上传</text>
+    </view>
+    
+    <view class="upload-section">
+      <view wx:if="{{!order.filePath}}" class="upload-area" bindtap="chooseFile">
+        <text class="upload-icon">📤</text>
+        <text class="upload-text">点击选择文件</text>
+        <text class="upload-hint">支持 PDF、Word、图片等格式</text>
+      </view>
+      
+      <view wx:else class="file-preview">
+        <view class="file-info">
+          <text class="file-icon">{{order.fileType === 'photo' ? '🖼️' : '📄'}}</text>
+          <view class="file-detail">
+            <text class="file-name">{{order.fileName}}</text>
+            <text class="file-size">{{order.fileSize}}</text>
+          </view>
+        </view>
+        <view class="file-actions">
+          <text class="file-replace" bindtap="chooseFile">更换</text>
+          <text class="file-delete" bindtap="deleteFile">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 价格估算卡片 -->
+  <view class="card price-card">
+    <view class="price-row">
+      <text class="price-label">预估价格</text>
+      <view class="price-display">
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{totalPrice}}</text>
+      </view>
+    </view>
+    <view class="price-detail">
+      <text>{{priceDetail}}</text>
+    </view>
+    <view wx:if="{{order.deliveryType === 'delivery'}}" class="delivery-fee">
+      <text>含配送费 ¥2.00</text>
+    </view>
+  </view>
+
+  <!-- 提交按钮 -->
+  <button class="btn-primary {{!isValid ? 'disabled' : ''}}" bindtap="submitOrder" disabled="{{!isValid}}">
+    <text wx:if="{{!isSubmitting}}">提交订单</text>
+    <text wx:else>提交中...</text>
+  </button>
+  
+  <view class="tip-section">
+    <text class="tip-text">提交订单后，我们会尽快处理并联系您确认。支持微信支付，安全便捷。</text>
+  </view>
+
+  <!-- 底部安全区域 -->
+  <view class="safe-area-bottom"></view>
+</view>

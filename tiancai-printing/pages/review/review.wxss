@@ -1,0 +1,204 @@
+/* 页面头部 */
+.page-header {
+  padding: 32rpx 0;
+  text-align: center;
+}
+
+.page-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--gray-800);
+  margin-bottom: 8rpx;
+}
+
+.page-subtitle {
+  display: block;
+  font-size: 26rpx;
+  color: var(--gray-500);
+}
+
+/* 订单简介 */
+.order-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.order-id {
+  font-size: 26rpx;
+  color: var(--gray-500);
+}
+
+.order-detail {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+/* 评分区域 */
+.rating-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 0;
+}
+
+.stars {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.star {
+  font-size: 64rpx;
+  color: var(--gray-300);
+  transition: all 0.2s;
+}
+
+.star.active {
+  color: #fbbf24;
+}
+
+.rating-text {
+  font-size: 28rpx;
+  color: var(--gray-600);
+}
+
+/* 标签区域 */
+.tag-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.tag {
+  padding: 16rpx 28rpx;
+  background: var(--gray-50);
+  border: 2rpx solid var(--gray-200);
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: var(--gray-600);
+  transition: all 0.2s;
+}
+
+.tag.active {
+  background: #eff6ff;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* 评价文本域 */
+.review-textarea {
+  width: 100%;
+  height: 240rpx;
+  padding: 20rpx 24rpx;
+  background: var(--gray-50);
+  border: 2rpx solid var(--gray-200);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: var(--gray-800);
+  box-sizing: border-box;
+}
+
+.textarea-counter {
+  display: block;
+  text-align: right;
+  font-size: 24rpx;
+  color: var(--gray-400);
+  margin-top: 12rpx;
+}
+
+/* 匿名选项 */
+.anonymous-card {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.anonymous-option {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.anonymous-label {
+  font-size: 28rpx;
+  color: var(--gray-700);
+  font-weight: 500;
+}
+
+.anonymous-hint {
+  font-size: 24rpx;
+  color: var(--gray-500);
+  margin-left: 88rpx;
+}
+
+/* 评价列表 */
+.reviews-section {
+  margin-top: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: 20rpx;
+  padding-left: 8rpx;
+}
+
+.review-item {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.reviewer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.reviewer-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.review-date {
+  font-size: 22rpx;
+  color: var(--gray-400);
+}
+
+.review-rating {
+  font-size: 22rpx;
+}
+
+.review-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.review-tag {
+  padding: 8rpx 16rpx;
+  background: #eff6ff;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  color: var(--primary);
+}
+
+.review-content {
+  font-size: 26rpx;
+  color: var(--gray-700);
+  line-height: 1.6;
+}

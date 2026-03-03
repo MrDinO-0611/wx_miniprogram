@@ -1,0 +1,161 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">打印历史</text>
+    <text class="page-subtitle">共 {{orders.length}} 笔订单</text>
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-section">
+    <scroll-view scroll-x class="filter-scroll">
+      <view class="filter-list">
+        <view 
+          class="filter-item {{currentFilter === 'all' ? 'active' : ''}}"
+          data-filter="all"
+          bindtap="onFilterChange"
+        >
+          全部
+        </view>
+        <view 
+          class="filter-item {{currentFilter === 'pending' ? 'active' : ''}}"
+          data-filter="pending"
+          bindtap="onFilterChange"
+        >
+          待处理
+        </view>
+        <view 
+          class="filter-item {{currentFilter === 'processing' ? 'active' : ''}}"
+          data-filter="processing"
+          bindtap="onFilterChange"
+        >
+          处理中
+        </view>
+        <view 
+          class="filter-item {{currentFilter === 'completed' ? 'active' : ''}}"
+          data-filter="completed"
+          bindtap="onFilterChange"
+        >
+          已完成
+        </view>
+        <view 
+          class="filter-item {{currentFilter === 'unreviewed' ? 'active' : ''}}"
+          data-filter="unreviewed"
+          bindtap="onFilterChange"
+        >
+          待评价
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-section">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalOrders}}</text>
+      <text class="stat-label">总订单</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.totalPages}}</text>
+      <text class="stat-label">总页数</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">¥{{stats.totalAmount}}</text>
+      <text class="stat-label">总金额</text>
+    </view>
+  </view>
+
+  <!-- 订单列表 -->
+  <view class="orders-section">
+    <view wx:if="{{filteredOrders.length === 0}}" class="empty-state">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无{{filterText}}订单</text>
+      <button class="btn-secondary empty-btn" bindtap="goToPrint">去打印</button>
+    </view>
+    
+    <view wx:else>
+      <view 
+        wx:for="{{filteredOrders}}" 
+        wx:key="id" 
+        class="history-card"
+        bindtap="viewOrderDetail"
+        data-id="{{item.id}}"
+      >
+        <!-- 订单头部 -->
+        <view class="history-header">
+          <view class="history-info">
+            <text class="history-date">{{item.createTime}}</text>
+            <text class="history-id">#{{item.id}}</text>
+          </view>
+          <view class="status-tag status-{{item.status}}">
+            {{statusText[item.status]}}
+          </view>
+        </view>
+        
+        <!-- 订单内容 -->
+        <view class="history-body">
+          <view class="history-detail">
+            <text class="detail-type">{{item.fileType === 'photo' ? '🖼️ 照片' : '📄 文档'}}</text>
+            <text class="detail-spec">{{item.paperType}} | {{item.printSide === 'double' ? '双面' : '单面'}}</text>
+          </view>
+          <view class="history-quantity">
+            <text>{{item.pages}}页 × {{item.copies}}份</text>
+          </view>
+        </view>
+        
+        <!-- 订单金额 -->
+        <view class="history-footer">
+          <view class="history-price">
+            <text class="price-label">实付</text>
+            <text class="price-value">¥{{item.totalPrice}}</text>
+          </view>
+          
+          <view class="history-actions">
+            <!-- 已完成未评价显示评价按钮 -->
+            <block wx:if="{{item.status === 'completed' && !item.hasReview}}">
+              <button 
+                class="btn-review" 
+                catchtap="goToReview"
+                data-id="{{item.id}}"
+              >
+                去评价
+              </button>
+            </block>
+            
+            <!-- 已评价显示评分 -->
+            <block wx:if="{{item.hasReview}}">
+              <view class="review-stars">
+                <text wx:for="{{item.review.rating}}" wx:for-item="star" wx:key="*this">⭐</text>
+              </view>
+            </block>
+            
+            <!-- 待支付显示支付按钮 -->
+            <block wx:if="{{item.status === 'pending' && item.paymentStatus !== 'paid'}}">
+              <button 
+                class="btn-pay" 
+                catchtap="goToPay"
+                data-id="{{item.id}}"
+                data-amount="{{item.totalPrice}}"
+              >
+                去支付
+              </button>
+            </block>
+            
+            <!-- 再次下单 -->
+            <button 
+              class="btn-reorder" 
+              catchtap="reorder"
+              data-order="{{item}}"
+            >
+              再次下单
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部加载更多 -->
+  <view wx:if="{{hasMore && filteredOrders.length > 0}}" class="load-more">
+    <text bindtap="loadMore">加载更多</text>
+  </view>
+</view>
